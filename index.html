@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amnésia · Reprenez le contrôle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and reassuring, a human service for a sensitive subject (privacy, reputation, grief)
+   IDEA: a cleaned dashboard: old traces dissolve into pixels while statuses turn to "Supprimé"
+   PICTURE: the Amnésia dashboard mock-up from the pitch, statuses moving, pixels flying off
+   COLOUR and TYPE: brand navy #1d2340, violet #4f35a1, orange #e8a33d, lavender ground; Josefin Sans like the logo + Inter
+   LAYOUT: sticky nav, hero with dashboard, steps, audiences, offers, why us, FAQ, order form, footer */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f5f3fc,#10132a);--card:light-dark(#fff,#1a1e3b);--ink:light-dark(#1d2340,#eceaf7);
+ --soft:light-dark(#585d7a,#a9a8c4);--line:light-dark(#e2def2,#2b3056);--vio:light-dark(#4f35a1,#a593ee);
+ --navy:#1d2340;--or:#e8a33d;--red:#e35a33;--blue:#3170d8;--teal:#2c7a6f;--field:light-dark(#faf9fe,#141832)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(48px,6vw,96px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.notice{background:var(--or);color:#1d2340;text-align:center;font-size:13px;font-weight:600;padding:7px 16px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--navy) 94%,transparent);backdrop-filter:blur(8px);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:300 20px/1 'Josefin Sans',sans-serif;letter-spacing:.3em;text-decoration:none}
+.logo svg{width:34px;height:34px}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px;color:#d6d6ec}
+.links a:hover{background:#ffffff14;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--or);color:#1d2340;font:700 16px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:#fff;border:1px solid #ffffff55}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.btn:focus-visible,a:focus-visible,input:focus,select:focus,textarea:focus,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--or) 70%,transparent);outline-offset:2px}
+header.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+h1{font:700 clamp(36px,5.2vw,56px)/1.05 'Josefin Sans',sans-serif;margin:0 0 18px;text-wrap:balance}
+.hero p{color:#cfd0e6;font-size:18px;max-width:46ch;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.proof{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap;color:#b8b9d6;font-size:14px}
+.proof b{display:block;color:#fff;font:600 28px/1 'Josefin Sans',sans-serif;margin-bottom:4px}
+.dash{position:relative}
+.screen{background:#f7f6fd;color:#1d2340;border-radius:18px;overflow:hidden;box-shadow:0 40px 80px -30px #000,0 0 0 1px #ffffff1a;position:relative;z-index:1}
+.bar{background:#1d2340;display:flex;align-items:center;gap:8px;padding:14px 18px;color:#fff;font-weight:600;font-size:15px}
+.bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.bar span{margin-left:10px}
+.rows{padding:16px;display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 2px 8px #1d23401a;font-weight:600}
+.st{font-size:13px;color:#fff;padding:6px 14px;border-radius:20px;white-space:nowrap;transition:background .5s}
+.rep{display:flex;justify-content:space-between;padding:4px 18px 18px;font-size:13px;color:#585d7a}
+.pxl{position:absolute;inset:-40px -40px auto auto;width:260px;height:220px;pointer-events:none}
+.pxl rect{fill:#8f7fe0;animation:fly 6s linear infinite}
+@keyframes fly{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}100%{opacity:0;transform:translate(60px,-70px)}}
+h2{font:700 clamp(30px,3.6vw,42px)/1.1 'Josefin Sans',sans-serif;margin:0 0 12px;text-wrap:balance}
+.intro{color:var(--soft);max-width:60ch;margin:0 0 36px;font-size:17px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+.num{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 22px 'Josefin Sans',sans-serif;margin-bottom:16px}
+.card h3{font-size:20px;margin:0 0 6px}
+.card p{margin:0;color:var(--soft)}
+.alt{background:light-dark(#ece8fa,#161a36)}
+.who .card{border-top:5px solid var(--c)}
+.who h3{color:var(--c)}
+.price{display:flex;flex-direction:column;gap:14px;position:relative}
+.price .amt{font:700 44px/1 'Josefin Sans',sans-serif;white-space:nowrap}
+.price .amt small{font:500 15px Inter,sans-serif;color:var(--soft)}
+.price ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--soft)}
+.price li::before{content:"✓";color:var(--teal);font-weight:700;margin-right:8px}
+.price .btn{margin-top:auto}
+.price.hl{border:2px solid var(--vio);box-shadow:0 20px 50px -25px var(--vio)}
+.badge{position:absolute;top:-13px;left:24px;background:var(--vio);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:12px}
+:root[data-theme=dark] .badge,:root:not([data-theme=light]) .badge{color:light-dark(#fff,#10132a)}
+.old{text-decoration:line-through;color:var(--soft);font-size:15px;margin-left:6px}
+.launch{margin-top:24px;background:var(--vio);color:light-dark(#fff,#10132a);border-radius:16px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-weight:600}
+.launch b{color:light-dark(#f6c56b,#5a3a06)}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.pillars{display:grid;gap:14px}
+.pil{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.pil i{flex:none;width:12px;align-self:stretch;border-radius:6px;background:var(--c)}
+.pil h3{margin:0 0 4px;font-size:18px}.pil p{margin:0;color:var(--soft)}
+.big{font:700 clamp(30px,3.8vw,44px)/1.1 'Josefin Sans',sans-serif;color:var(--vio);margin:0 0 14px}
+.stat{display:flex;gap:28px;flex-wrap:wrap;margin-top:22px}
+.stat b{display:block;font:700 34px/1 'Josefin Sans',sans-serif;color:var(--ink)}
+.stat span{color:var(--soft);font-size:14px}
+.reviews{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;margin-top:36px}
+.reviews .stars{color:var(--or);font-size:22px;letter-spacing:3px}
+.reviews small{display:block;color:var(--soft);font-size:13px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+summary{cursor:pointer;padding:18px 20px;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:44px}
+summary::after{content:"+";color:var(--vio);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:0;padding:0 20px 18px;color:var(--soft)}
+.order{background:var(--navy);color:#fff}
+.order .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(28px,5vw,64px);align-items:start}
+.order p.l{color:#cfd0e6;font-size:18px}
+form{background:#262c52;border:1px solid #3a4175;border-radius:18px;padding:24px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#e3e3f3}
+input,select,textarea{font:16px Inter,sans-serif;color:#1d2340;background:#fff;border:1px solid #d9d6ec;border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}
+.chk input{width:20px;min-height:20px;margin-top:3px}
+.msg{margin:0;font-size:14px;min-height:1.2em;color:#cfd0e6}
+.msg.ok{color:#8fe0c4}.msg.err{color:#ffb39c}
+footer{padding:34px max(5vw,16px);color:var(--soft);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+@media(max-width:900px){.hero .wrap,.why,.order .wrap{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.links{display:none}.proof{gap:18px}.pxl{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pxl rect{animation:none;opacity:.5}.st{transition:none}}
+</style>
+</head>
+<body>
+<div class="notice">Site de démonstration · projet étudiant ESDES. Amnésia est une start-up fictive : aucune commande réelle n'est passée.</div>
+<nav><div class="wrap">
+ <a class="logo" href="#top" aria-label="Amnésia, accueil"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 33 36h-6l-7-18-7 18H7z" fill="#fff"/><ellipse cx="20" cy="24" rx="17" ry="5" fill="none" stroke="#a593ee" stroke-width="2" transform="rotate(-18 20 24)"/><rect x="31" y="4" width="4" height="4" fill="#a593ee"/><rect x="35" y="10" width="3" height="3" fill="#a593ee" opacity=".6"/></svg>AMNÉSIA</a>
+ <div class="links"><a href="#comment">Comment ça marche</a><a href="#offres">Offres</a><a href="#faq">FAQ</a></div>
+ <a class="btn sm" href="#commande">Commander</a>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+ <div>
+  <h1>Effacez vos anciennes traces sur Internet, sans y passer vos week-ends</h1>
+  <p>Amnésia repère, supprime et suit tous vos contenus en ligne depuis une seule plateforme. Avec un humain à vos côtés, du premier signalement au rapport final.</p>
+  <div class="cta"><a class="btn" href="#commande">Passer ma commande test</a><a class="btn ghost" href="#comment">Voir comment ça marche</a></div>
+  <div class="proof"><div><b>≈ 16 h</b>gagnées par an</div><div><b>1</b>seul tableau de bord</div><div><b>100 %</b>accompagné par un humain</div></div>
+ </div>
+ <div class="dash" aria-label="Aperçu du tableau de bord Amnésia">
+  <svg class="pxl" viewBox="0 0 260 220" aria-hidden="true"><rect x="40" y="170" width="12" height="12" rx="2"/><rect x="80" y="150" width="9" height="9" rx="2" style="animation-delay:1s"/><rect x="120" y="180" width="14" height="14" rx="2" style="animation-delay:2s"/><rect x="60" y="120" width="8" height="8" rx="2" style="animation-delay:3s"/><rect x="150" y="140" width="10" height="10" rx="2" style="animation-delay:4s"/><rect x="100" y="100" width="7" height="7" rx="2" style="animation-delay:5s"/></svg>
+  <div class="screen">
+   <div class="bar"><i style="background:#e35a33"></i><i style="background:#e8a33d"></i><i style="background:#2c7a6f"></i><span>Mon tableau de bord</span></div>
+   <div class="rows" id="rows"></div>
+   <div class="rep"><span>Rapport de suivi · mis à jour aujourd'hui</span><span id="done">1 / 4 traité</span></div>
+  </div>
+ </div>
+</div></header>
+
+<section class="band" id="comment"><div class="wrap">
+ <h2>Trois étapes, et c'est nous qui faisons le travail</h2>
+ <p class="intro">Vous avez en moyenne 7 comptes sociaux. Nous les passons tous en revue pour vous.</p>
+ <div class="grid3">
+  <div class="card"><div class="num" style="background:var(--red)">1</div><h3>Repérer</h3><p>Nous listons les contenus à traiter : vieilles photos, comptes oubliés, avis gênants, résultats Google.</p></div>
+  <div class="card"><div class="num" style="background:var(--blue)">2</div><h3>Accompagner</h3><p>Nous menons les demandes de suppression et les signalements auprès de chaque plateforme, dans le respect de leurs règles.</p></div>
+  <div class="card"><div class="num" style="background:var(--teal)">3</div><h3>Suivre</h3><p>Vous suivez l'avancement en direct et recevez un rapport détaillé de tout ce qui a été fait.</p></div>
+ </div>
+</div></section>
+
+<section class="band alt who"><div class="wrap">
+ <h2>Pour qui ?</h2>
+ <p class="intro">Nous démarrons avec ceux qui en ont le plus besoin.</p>
+ <div class="grid3">
+  <div class="card" style="--c:var(--red)"><h3>Particuliers</h3><p>Vie privée et image pro : nettoyez votre passé en ligne avant un entretien d'embauche.</p></div>
+  <div class="card" style="--c:var(--blue)"><h3>Indépendants et TPE</h3><p>Réputation en ligne : signalez les faux avis et gardez une image fiable auprès de vos clients.</p></div>
+  <div class="card" style="--c:var(--teal)"><h3>Familles</h3><p>Comptes d'un proche décédé : nous nous occupons des démarches avec délicatesse.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="offres"><div class="wrap">
+ <h2>Des formules simples, sans surprise</h2>
+ <p class="intro">Prix hors taxes. Vous choisissez un nettoyage ponctuel, puis un suivi si vous voulez rester tranquille.</p>
+ <div class="grid3">
+  <div class="card price"><h3>Essentielle</h3><div class="amt">49 € <small>HT, une fois</small></div><ul><li>Repérage de vos traces</li><li>Suppression sur les principaux réseaux</li><li>Rapport de fin</li></ul><a class="btn sm" href="#commande" data-plan="Essentielle">Choisir</a></div>
+  <div class="card price hl"><span class="badge">La plus complète</span><h3>Complète</h3><div class="amt">99 € <small>HT, une fois</small></div><ul><li>Tout l'Essentielle</li><li>Signalements et avis Google</li><li>Accompagnement humain dédié</li><li>Rapport de suivi détaillé</li></ul><a class="btn sm" href="#commande" data-plan="Complète">Choisir</a></div>
+  <div class="card price"><h3>Suivi</h3><div class="amt">19 € <small>HT / mois</small></div><ul><li>Surveillance de nouvelles traces</li><li>Alertes et traitement rapide</li><li>Rapport mensuel</li></ul><a class="btn sm" href="#commande" data-plan="Suivi">Choisir</a></div>
+ </div>
+ <div class="launch"><span>Offre de lancement : les <b>20 premiers clients pros</b> ont la formule Complète à <b>89,10 € HT</b> au lieu de 99 €.</span><a class="btn sm" href="#commande" data-plan="Complète (offre de lancement)">J'en profite</a></div>
+</div></section>
+
+<section class="band alt"><div class="wrap why">
+ <div>
+  <p class="big">Un service, pas un logiciel de plus.</p>
+  <p class="intro" style="margin:0">Les outils automatiques couvrent peu de plateformes, les agences coûtent cher. Amnésia combine les deux : tout au même endroit, avec un humain.</p>
+  <div class="stat"><div><b>327 €</b><span>par an (Complète + Suivi)</span></div><div><b>≈ 20 €</b><span>par heure gagnée</span></div></div>
+ </div>
+ <div class="pillars">
+  <div class="pil" style="--c:var(--red)"><i></i><div><h3>Centralisation</h3><p>Instagram, TikTok, LinkedIn, avis Google : tout dans un seul tableau de bord.</p></div></div>
+  <div class="pil" style="--c:var(--blue)"><i></i><div><h3>Suivi clair</h3><p>Chaque demande a un statut : à traiter, en cours, signalé, supprimé.</p></div></div>
+  <div class="pil" style="--c:var(--teal)"><i></i><div><h3>Accompagnement humain</h3><p>Une vraie personne répond à vos questions, même dans les moments difficiles.</p></div></div>
+ </div>
+</div>
+<div class="wrap"><div class="reviews"><div><div class="stars">★★★★★</div><strong>Ce que disent nos clients</strong><small>Page d'avis de démonstration (avis fictifs)</small></div><a class="btn sm" href="avis.html">Voir les avis</a></div></div>
+</section>
+
+<section class="band" id="faq"><div class="wrap" style="max-width:820px">
+ <h2>Vos questions</h2>
+ <p class="intro">Les réponses aux doutes les plus fréquents.</p>
+ <details><summary>Je peux le faire moi-même, non ?</summary><p>Oui, mais il faut compter environ 16 heures par an de démarches, plateforme par plateforme. Amnésia vous rend ce temps et vous évite le stress.</p></details>
+ <details><summary>Et si une plateforme refuse de supprimer un contenu ?</summary><p>Nous accompagnons le signalement et vous expliquons pourquoi. Vous suivez chaque étape dans votre rapport.</p></details>
+ <details><summary>Mes données sont-elles en sécurité ?</summary><p>Vos données sont protégées et nous respectons les règles de chaque plateforme. Nous n'utilisons vos informations que pour traiter vos demandes.</p></details>
+ <details><summary>Pouvez-vous gérer les comptes d'un proche décédé ?</summary><p>Oui. C'est l'une de nos missions : nous vous guidons dans les démarches de fermeture ou de mémorial, avec délicatesse.</p></details>
+</div></section>
+
+<section class="band order" id="commande"><div class="wrap">
+ <div>
+  <h2>Êtes-vous prêt à reprendre le contrôle ?</h2>
+  <p class="l">Passez votre commande test. Nous vous recontactons pour faire le point sur vos traces en ligne.</p>
+  <p class="l" style="font-size:15px">Internet n'oublie pas toujours ce que nous aimerions oublier.</p>
+ </div>
+ <form id="f" novalidate>
+  <label>Prénom et nom<input id="n" autocomplete="name" required></label>
+  <label>E-mail<input id="e" type="email" autocomplete="email" required></label>
+  <label>Formule<select id="p"><option>Essentielle</option><option selected>Complète</option><option>Complète (offre de lancement)</option><option>Suivi</option></select></label>
+  <label>Ce que vous voulez effacer<textarea id="t" placeholder="Ex. : vieilles photos, un compte oublié, un avis Google…"></textarea></label>
+  <label class="chk"><input type="checkbox" id="c">J'accepte d'être recontacté au sujet de ma demande.</label>
+  <button class="btn" type="submit">Envoyer ma demande</button>
+  <p class="msg" id="m" role="status"></p>
+ </form>
+</div></section>
+
+<footer><div class="wrap"><span>© 2026 Amnésia · Reprenez le contrôle de votre image</span><span>Projet ESDES · Arthur, Elodie, Floran, Kelly</span></div></footer>
+
+<script>
+{
+const S={todo:['À traiter','#e35a33'],doing:['En cours','#e8a33d'],flag:['Signalé','#3170d8'],done:['Supprimé','#2c7a6f']};
+const plats=['Instagram','TikTok','LinkedIn','Avis Google'];
+const seq=[['done','doing','todo','flag'],['done','done','doing','flag'],['done','done','doing','done'],['done','done','done','done']];
+const rows=document.getElementById('rows'),doneEl=document.getElementById('done');
+let k=0;
+function paint(){const s=seq[k];rows.innerHTML=plats.map((p,i)=>`<div class="row">${p}<span class="st" style="background:${S[s[i]][1]}">${S[s[i]][0]}</span></div>`).join('');doneEl.textContent=s.filter(x=>x==='done').length+' / 4 traité'+(s.filter(x=>x==='done').length>1?'s':'')}
+paint();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{k=(k+1)%seq.length;paint()},2600);
+
+const sel=document.getElementById('p');
+document.querySelectorAll('[data-plan]').forEach(a=>a.addEventListener('click',()=>{sel.value=a.dataset.plan}));
+
+const m=document.getElementById('m');
+document.getElementById('f').addEventListener('submit',e=>{
+ e.preventDefault();
+ const n=document.getElementById('n').value.trim(),em=document.getElementById('e').value.trim();
+ const bad=(t,el)=>{m.textContent=t;m.className='msg err';if(el)el.focus()};
+ if(!n)return bad('Indiquez votre nom.',document.getElementById('n'));
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return bad('Indiquez une adresse e-mail valide.',document.getElementById('e'));
+ if(!document.getElementById('c').checked)return bad('Cochez la case pour que nous puissions vous recontacter.');
+ m.textContent='Demande de démonstration enregistrée pour la formule '+sel.value+'. Sur le vrai site, vous recevriez un e-mail de confirmation (rien n\'a été envoyé ici).';
+ m.className='msg ok';e.target.reset();sel.value='Complète';
+});
+}
+</script>
+</body>
+</html>
